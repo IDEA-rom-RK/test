@@ -3,14 +3,15 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login
 from .forms import RegisterForm, LoginForm
 from django.contrib.auth.decorators import login_required
-from .models import Profile
+from .models import Profile, FriendRequest
 from django.contrib import messages
 from .storage import upload_avatar, get_avatar_url
 from django.contrib.auth.models import User
 from django.http import JsonResponse
-from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
 from django.db.models import Q, Exists, OuterRef
+from django.db import transaction
+from django.utils import timezone
 
 
 def base(request):
@@ -19,7 +20,6 @@ def base(request):
 
 def home(request):
     return render(request, "HBase.html")
-
 
 
 def register_view(request):
@@ -49,9 +49,6 @@ def login_view(request):
     return render(request, "log.html", {"form": form})
 
 
-
-
-
 @login_required(login_url="log")
 def profile_view(request):
     profile, created = Profile.objects.get_or_create(
@@ -79,7 +76,6 @@ def profile_view(request):
             "important"
         )
 
-        # Загружаем новый аватар, если пользователь выбрал файл
         avatar_file = request.FILES.get("avatar")
 
         if avatar_file:
@@ -128,7 +124,6 @@ def profile_view(request):
     })
 
 
-
 @login_required
 @require_GET
 def search_users(request):
@@ -163,15 +158,11 @@ def search_users(request):
     if not query and not selected_interests:
         return JsonResponse({"users": []})
 
-    # Начинаем поиск со всех зарегистрированных пользователей.
     users = User.objects.exclude(pk=request.user.pk)
 
-    # Фильтр по никнейму.
     if query:
         users = users.filter(username__icontains=query)
 
-    # Если выбраны интересы, оставляем только пользователей,
-    # у которых существует профиль с совпадающими интересами.
     if selected_interests:
         interest_filter = Q()
 
@@ -189,10 +180,8 @@ def search_users(request):
             has_matching_interests=Exists(matching_profiles)
         ).filter(has_matching_interests=True)
 
-    # Получаем максимум 10 пользователей.
     users = list(users.order_by("username")[:10])
 
-    # Загружаем профили найденных пользователей.
     profiles = Profile.objects.filter(
         user_id__in=[user.id for user in users]
     )
@@ -238,8 +227,8 @@ def search_page(request):
 
 
 def anthrprofile_view(request, username):
-    user = get_object_or_404(User, username=username)
-    profile = Profile.objects.filter(user=user).first()
+    profile_user = get_object_or_404(User, username=username)
+    profile = Profile.objects.filter(user=profile_user).first()
 
     avatar_url = None
 
@@ -249,8 +238,312 @@ def anthrprofile_view(request, username):
         except Exception:
             avatar_url = None
 
+    # Определяем отношения между текущим пользователем
+    # и владельцем открытого профиля.
+    friend_status = "none"
+    friend_request_id = None
+
+    if request.user.is_authenticated:
+        if request.user.pk == profile_user.pk:
+            friend_status = "self"
+        else:
+            friendship = FriendRequest.objects.filter(
+                Q(sender=request.user, receiver=profile_user)
+                | Q(sender=profile_user, receiver=request.user)
+            ).order_by("-created_at").first()
+
+            if friendship:
+                friend_request_id = friendship.pk
+
+                if friendship.status == FriendRequest.Status.ACCEPTED:
+                    friend_status = "friends"
+
+                elif friendship.status == FriendRequest.Status.PENDING:
+                    if friendship.sender_id == request.user.pk:
+                        friend_status = "outgoing"
+                    else:
+                        friend_status = "incoming"
+
+                elif friendship.status == FriendRequest.Status.REJECTED:
+                    friend_status = "none"
+
     return render(request, "userprofile.html", {
         "profile": profile,
-        "profile_user": user,
+        "profile_user": profile_user,
         "avatar_url": avatar_url,
+        "friend_status": friend_status,
+        "friend_request_id": friend_request_id,
+    })
+
+
+# ==================================================
+# СИСТЕМА ДРУЗЕЙ
+# ==================================================
+
+
+@login_required(login_url="log")
+@require_POST
+def send_friend_request(request):
+    receiver_id = request.POST.get("user_id")
+
+    if not receiver_id:
+        return JsonResponse({
+            "success": False,
+            "message": "Не указан пользователь."
+        }, status=400)
+
+    receiver = get_object_or_404(User, pk=receiver_id)
+
+    if receiver.pk == request.user.pk:
+        return JsonResponse({
+            "success": False,
+            "message": "Нельзя добавить самого себя."
+        }, status=400)
+
+    with transaction.atomic():
+        friendship = FriendRequest.objects.filter(
+            Q(sender=request.user, receiver=receiver)
+            | Q(sender=receiver, receiver=request.user)
+        ).order_by("-created_at").first()
+
+        if friendship:
+            if friendship.status == FriendRequest.Status.ACCEPTED:
+                return JsonResponse({
+                    "success": False,
+                    "message": "Вы уже друзья."
+                }, status=400)
+
+            if friendship.status == FriendRequest.Status.PENDING:
+                if friendship.sender_id == request.user.pk:
+                    return JsonResponse({
+                        "success": False,
+                        "message": "Заявка уже отправлена."
+                    }, status=400)
+
+                # Встречная заявка: автоматически принимаем.
+                friendship.status = FriendRequest.Status.ACCEPTED
+                friendship.save(update_fields=["status"])
+
+                return JsonResponse({
+                    "success": True,
+                    "status": "friends",
+                    "message": "Вы теперь друзья!"
+                })
+
+            # Повторная заявка после отклонения.
+            friendship.sender = request.user
+            friendship.receiver = receiver
+            friendship.status = FriendRequest.Status.PENDING
+            friendship.created_at = timezone.now()
+
+            friendship.save(update_fields=[
+                "sender",
+                "receiver",
+                "status",
+                "created_at"
+            ])
+        else:
+            FriendRequest.objects.create(
+                sender=request.user,
+                receiver=receiver
+            )
+
+    return JsonResponse({
+        "success": True,
+        "status": "outgoing",
+        "message": "Заявка отправлена."
+    })
+
+
+@login_required(login_url="log")
+@require_POST
+def cancel_friend_request(request):
+    request_id = request.POST.get("request_id")
+
+    if not request_id:
+        return JsonResponse({
+            "success": False,
+            "message": "Не указана заявка."
+        }, status=400)
+
+    friend_request = get_object_or_404(
+        FriendRequest,
+        pk=request_id,
+        sender=request.user,
+        status=FriendRequest.Status.PENDING
+    )
+
+    friend_request.delete()
+
+    return JsonResponse({
+        "success": True,
+        "status": "none",
+        "message": "Заявка отменена."
+    })
+
+
+@login_required(login_url="log")
+@require_POST
+def accept_friend_request(request):
+    request_id = request.POST.get("request_id")
+
+    if not request_id:
+        return JsonResponse({
+            "success": False,
+            "message": "Не указана заявка."
+        }, status=400)
+
+    with transaction.atomic():
+        friend_request = get_object_or_404(
+            FriendRequest.objects.select_for_update(),
+            pk=request_id,
+            receiver=request.user,
+            status=FriendRequest.Status.PENDING
+        )
+
+        friend_request.status = FriendRequest.Status.ACCEPTED
+        friend_request.save(update_fields=["status"])
+
+    return JsonResponse({
+        "success": True,
+        "status": "friends",
+        "message": "Заявка принята. Теперь вы друзья!"
+    })
+
+
+@login_required(login_url="log")
+@require_POST
+def reject_friend_request(request):
+    request_id = request.POST.get("request_id")
+
+    if not request_id:
+        return JsonResponse({
+            "success": False,
+            "message": "Не указана заявка."
+        }, status=400)
+
+    friend_request = get_object_or_404(
+        FriendRequest,
+        pk=request_id,
+        receiver=request.user,
+        status=FriendRequest.Status.PENDING
+    )
+
+    friend_request.status = FriendRequest.Status.REJECTED
+    friend_request.save(update_fields=["status"])
+
+    return JsonResponse({
+        "success": True,
+        "status": "none",
+        "message": "Заявка отклонена."
+    })
+
+
+@login_required(login_url="log")
+@require_POST
+def remove_friend(request):
+    friend_id = request.POST.get("user_id")
+
+    if not friend_id:
+        return JsonResponse({
+            "success": False,
+            "message": "Не указан пользователь."
+        }, status=400)
+
+    friend = get_object_or_404(User, pk=friend_id)
+
+    if friend.pk == request.user.pk:
+        return JsonResponse({
+            "success": False,
+            "message": "Некорректный пользователь."
+        }, status=400)
+
+    friend_request = FriendRequest.objects.filter(
+        Q(sender=request.user, receiver=friend)
+        | Q(sender=friend, receiver=request.user),
+        status=FriendRequest.Status.ACCEPTED
+    ).order_by("-created_at").first()
+
+    if not friend_request:
+        return JsonResponse({
+            "success": False,
+            "message": "Пользователь не находится у вас в друзьях."
+        }, status=404)
+
+    friend_request.status = FriendRequest.Status.REJECTED
+    friend_request.save(update_fields=["status"])
+
+    return JsonResponse({
+        "success": True,
+        "status": "none",
+        "message": "Пользователь удалён из друзей."
+    })
+
+@login_required(login_url="log")
+def friends_view(request):
+    # Входящие заявки
+    incoming_requests = FriendRequest.objects.filter(
+        receiver=request.user,
+        status=FriendRequest.Status.PENDING
+    ).select_related("sender").order_by("-created_at")
+
+    # Исходящие заявки
+    outgoing_requests = FriendRequest.objects.filter(
+        sender=request.user,
+        status=FriendRequest.Status.PENDING
+    ).select_related("receiver").order_by("-created_at")
+
+    # Принятые заявки — наши друзья
+    accepted_requests = FriendRequest.objects.filter(
+        Q(sender=request.user) | Q(receiver=request.user),
+        status=FriendRequest.Status.ACCEPTED
+    ).select_related("sender", "receiver").order_by("-created_at")
+
+    def prepare_user(user):
+        profile = Profile.objects.filter(user=user).first()
+
+        avatar_url = None
+
+        if profile and profile.avatar:
+            try:
+                avatar_url = get_avatar_url(profile.avatar)
+            except Exception:
+                avatar_url = None
+
+        return {
+            "user": user,
+            "avatar_url": avatar_url,
+        }
+
+    incoming = [
+        {
+            "request": friend_request,
+            **prepare_user(friend_request.sender)
+        }
+        for friend_request in incoming_requests
+    ]
+
+    outgoing = [
+        {
+            "request": friend_request,
+            **prepare_user(friend_request.receiver)
+        }
+        for friend_request in outgoing_requests
+    ]
+
+    friends = []
+
+    for friend_request in accepted_requests:
+        friend = (
+            friend_request.receiver
+            if friend_request.sender_id == request.user.pk
+            else friend_request.sender
+        )
+
+        friends.append(prepare_user(friend))
+
+    return render(request, "friends.html", {
+        "incoming_requests": incoming,
+        "outgoing_requests": outgoing,
+        "friends": friends,
     })

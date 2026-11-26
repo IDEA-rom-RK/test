@@ -74,8 +74,33 @@
         {% if user.is_authenticated %}
 
             <a href="{% url 'profile' %}" class="menu-link">
-                <span class="menu-icon">♙</span>
+                <span class="menu-icon">
+                    <span class="person-icon">
+                        <span class="person-head"></span>
+                        <span class="person-body"></span>
+                    </span>
+                </span>
                 Мой профиль
+            </a>
+
+            <a href="{% url 'friends' %}" class="menu-link">
+                <span class="menu-icon">
+                    <span class="friends-icon">
+                        <span class="friends-person friends-person-top">
+                            <span class="person-head"></span>
+                            <span class="person-body"></span>
+                        </span>
+                        <span class="friends-person friends-person-left">
+                            <span class="person-head"></span>
+                            <span class="person-body"></span>
+                        </span>
+                        <span class="friends-person friends-person-right">
+                            <span class="person-head"></span>
+                            <span class="person-body"></span>
+                        </span>
+                    </span>
+                </span>
+                Мои друзья
             </a>
 
             <form method="post" action="{% url 'logout' %}">

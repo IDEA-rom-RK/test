@@ -25,13 +25,48 @@
             </div>
         </div>
 
-        <div class="profile-info">
+                <div class="profile-info">
             <h1>{{ profile_user.username }}</h1>
 
             {% if profile and profile.description %}
                 <p>{{ profile.description }}</p>
             {% else %}
                 <p class="profile-muted">Пользователь пока ничего о себе не рассказал.</p>
+            {% endif %}
+
+            {% if user.is_authenticated and friend_status != "self" %}
+                <div
+                    class="friend-actions"
+                    id="friend-actions"
+                    data-user-id="{{ profile_user.id }}"
+                    data-request-id="{{ friend_request_id|default:'' }}"
+                    data-status="{{ friend_status }}"
+                >
+                {% csrf_token %}
+                    {% if friend_status == "none" %}
+                        <button type="button" class="friend-button" data-action="send">
+                            Добавить в друзья
+                        </button>
+
+                    {% elif friend_status == "outgoing" %}
+                        <button type="button" class="friend-button" data-action="cancel">
+                            Отменить заявку
+                        </button>
+
+                    {% elif friend_status == "incoming" %}
+                        <button type="button" class="friend-button" data-action="accept">
+                            Принять заявку
+                        </button>
+                        <button type="button" class="friend-button friend-button-secondary" data-action="reject">
+                            Отклонить
+                        </button>
+
+                    {% elif friend_status == "friends" %}
+                        <button type="button" class="friend-button friend-button-secondary" data-action="remove">
+                            Удалить из друзей
+                        </button>
+                    {% endif %}
+                </div>
             {% endif %}
         </div>
 

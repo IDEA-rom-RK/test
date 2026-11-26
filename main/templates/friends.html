@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Друзья — InterSphere{% endblock %}
+
+{% block content %}
+
+<div class="friends-page">
+    {% csrf_token %}
+
+    <h1>Мои друзья</h1>
+
+    <!-- ВХОДЯЩИЕ ЗАЯВКИ -->
+    <section class="friends-section">
+        <h2>Входящие заявки</h2>
+
+        {% if incoming_requests %}
+            <div class="friends-list">
+                {% for item in incoming_requests %}
+                    <div class="friend-card">
+
+                        <a href="{% url 'userprofile' item.user.username %}" class="friend-card-user">
+                            <div class="friend-avatar">
+                                {% if item.avatar_url %}
+                                    <img src="{{ item.avatar_url }}" alt="Аватар">
+                                {% else %}
+                                    {{ item.user.username|first|upper }}
+                                {% endif %}
+                            </div>
+
+                            <span>{{ item.user.username }}</span>
+                        </a>
+
+                        <div class="friend-card-actions">
+                            <button type="button"
+                                    class="friend-button"
+                                    data-action="accept"
+                                    data-request-id="{{ item.request.id }}">
+                                Принять
+                            </button>
+
+                            <button type="button"
+                                    class="friend-button friend-button-secondary"
+                                    data-action="reject"
+                                    data-request-id="{{ item.request.id }}">
+                                Отклонить
+                            </button>
+                        </div>
+
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="friends-empty">Входящих заявок пока нет.</p>
+        {% endif %}
+    </section>
+
+
+    <!-- ИСХОДЯЩИЕ ЗАЯВКИ -->
+    <section class="friends-section">
+        <h2>Исходящие заявки</h2>
+
+        {% if outgoing_requests %}
+            <div class="friends-list">
+                {% for item in outgoing_requests %}
+                    <div class="friend-card">
+
+                        <a href="{% url 'userprofile' item.user.username %}" class="friend-card-user">
+                            <div class="friend-avatar">
+                                {% if item.avatar_url %}
+                                    <img src="{{ item.avatar_url }}" alt="Аватар">
+                                {% else %}
+                                    {{ item.user.username|first|upper }}
+                                {% endif %}
+                            </div>
+
+                            <span>{{ item.user.username }}</span>
+                        </a>
+
+                        <div class="friend-card-actions">
+                            <span class="friend-pending">Ожидает ответа</span>
+
+                            <button type="button"
+                                    class="friend-button friend-button-secondary"
+                                    data-action="cancel"
+                                    data-request-id="{{ item.request.id }}">
+                                Отменить
+                            </button>
+                        </div>
+
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="friends-empty">Ты пока никому не отправлял заявки.</p>
+        {% endif %}
+    </section>
+
+
+    <!-- СПИСОК ДРУЗЕЙ -->
+    <section class="friends-section">
+        <h2>Друзья</h2>
+
+        {% if friends %}
+            <div class="friends-list">
+                {% for item in friends %}
+                    <div class="friend-card">
+
+                        <a href="{% url 'userprofile' item.user.username %}" class="friend-card-user">
+                            <div class="friend-avatar">
+                                {% if item.avatar_url %}
+                                    <img src="{{ item.avatar_url }}" alt="Аватар">
+                                {% else %}
+                                    {{ item.user.username|first|upper }}
+                                {% endif %}
+                            </div>
+
+                            <span>{{ item.user.username }}</span>
+                        </a>
+
+                        <div class="friend-card-actions">
+                            <button type="button"
+                                    class="friend-button friend-button-secondary"
+                                    data-action="remove"
+                                    data-user-id="{{ item.user.id }}">
+                                Удалить из друзей
+                            </button>
+                        </div>
+
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="friends-empty">Здесь пока никого нет.</p>
+        {% endif %}
+    </section>
+
+</div>
+
+{% endblock %}
