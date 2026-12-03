@@ -76,6 +76,44 @@ def profile_view(request):
             "important"
         )
 
+        social_network = request.POST.get(
+            "social_network", ""
+        ).strip()
+
+        social_link = request.POST.get(
+            "social_link", ""
+        ).strip()
+
+        allowed_social_domains = {
+            "telegram": ("t.me", "telegram.me"),
+            "instagram": ("instagram.com", "www.instagram.com"),
+            "vk": ("vk.com", "www.vk.com"),
+        }
+
+        if social_network or social_link:
+            allowed_domains = allowed_social_domains.get(
+                social_network
+            )
+
+            from urllib.parse import urlparse
+
+            parsed_link = urlparse(social_link)
+
+            if (
+                not allowed_domains
+                or parsed_link.scheme not in ("http", "https")
+                or parsed_link.hostname not in allowed_domains
+                or not parsed_link.path.strip("/")
+            ):
+                messages.error(
+                    request,
+                    "Укажите корректную ссылку на Telegram, Instagram или VK."
+                )
+                return redirect("profile")
+
+        profile.social_network = social_network
+        profile.social_link = social_link
+
         avatar_file = request.FILES.get("avatar")
 
         if avatar_file:

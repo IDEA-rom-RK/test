@@ -309,20 +309,17 @@ document.addEventListener("DOMContentLoaded", () => {
 // ВСПЛЫВАЮЩИЕ УВЕДОМЛЕНИЯ
 
 function showToast(message, type = "success") {
-
     const toast = document.createElement("div");
 
     toast.className = `site-toast site-toast-${type}`;
-    toast.textContent = message;
+    toast.textContent = message || "Действие выполнено.";
 
     document.body.appendChild(toast);
 
-    // Плавное появление
     requestAnimationFrame(() => {
         toast.classList.add("show");
     });
 
-    // Удаление через 5 секунд
     setTimeout(() => {
         toast.classList.remove("show");
 
@@ -358,8 +355,6 @@ function closeConfirm() {
 
     confirmCallback = null;
 }
-
-confirmCancel.addEventListener("click", closeConfirm);
 
 if (confirmCancel) {
     confirmCancel.addEventListener("click", closeConfirm);
@@ -453,11 +448,19 @@ async function executeFriendAction(button, container, action) {
             );
         }
 
-        showToast(result.message);
+        const successMessages = {
+            send: "Заявка в друзья отправлена.",
+            cancel: "Заявка в друзья отменена.",
+            accept: "Заявка принята. Теперь вы друзья!",
+            reject: "Заявка отклонена.",
+            remove: "Пользователь удалён из друзей."
+        };
+
+        showToast(result.message || successMessages[action]);
 
         setTimeout(() => {
             window.location.reload();
-        }, 3000);
+        }, 3500);
 
     } catch (error) {
         showToast(error.message, "error");
@@ -496,4 +499,5 @@ friendContainers.forEach(container => {
 
     });
 
+});
 });

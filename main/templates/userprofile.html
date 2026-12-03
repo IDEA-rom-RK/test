@@ -72,8 +72,39 @@
                     {% endif %}
                 </div>
             {% endif %}
-        </div>
+            {% if user.is_authenticated and friend_status == "friends" %}
 
+                <div class="profile-social-link">
+
+                    {% if profile.social_network and profile.social_link %}
+
+                        {% if profile.social_network == "telegram" %}
+                            <a href="{{ profile.social_link }}" target="_blank" rel="noopener noreferrer">
+                                Telegram
+                            </a>
+                        {% elif profile.social_network == "instagram" %}
+                            <a href="{{ profile.social_link }}" target="_blank" rel="noopener noreferrer">
+                                Instagram
+                            </a>
+                        {% elif profile.social_network == "vk" %}
+                            <a href="{{ profile.social_link }}" target="_blank" rel="noopener noreferrer">
+                                ВКонтакте
+                            </a>
+                        {% endif %}
+
+                    {% else %}
+
+                        <p class="profile-muted">
+                            Пользователь пока не указал способ связи.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+
+            {% endif %}
+
+        </div>
     </section>
 
 

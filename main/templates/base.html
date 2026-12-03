@@ -20,7 +20,7 @@
 
         <div class="header-left">
 
-            <button class="menu-toggle"
+            <button class="menu-toggle{% if user.is_authenticated and incoming_friend_requests_count > 0 %} has-notifications{% endif %}"
                     id="menu-toggle"
                     type="button"
                     aria-label="Открыть меню"
@@ -100,7 +100,14 @@
                         </span>
                     </span>
                 </span>
-                Мои друзья
+
+                <span>Мои друзья</span>
+
+                {% if incoming_friend_requests_count > 0 %}
+                    <span class="friend-request-count">
+                        {{ incoming_friend_requests_count }}
+                    </span>
+                {% endif %}
             </a>
 
             <form method="post" action="{% url 'logout' %}">

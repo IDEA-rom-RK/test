@@ -117,15 +117,15 @@ select {
     transition: 0.2s;
 }
 
-.menu-toggle.active span:first-child {
+.menu-toggle.active > span:nth-of-type(1) {
     transform: translateY(7px) rotate(45deg);
 }
 
-.menu-toggle.active span:nth-child(2) {
+.menu-toggle.active > span:nth-of-type(2) {
     opacity: 0;
 }
 
-.menu-toggle.active span:last-child {
+.menu-toggle.active > span:nth-of-type(3) {
     transform: translateY(-7px) rotate(-45deg);
 }
 
@@ -2035,6 +2035,136 @@ select {
     text-align: center;
 }
 
+
+/* ========================================
+   ВСПЛЫВАЮЩИЕ УВЕДОМЛЕНИЯ
+======================================== */
+
+.site-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    z-index: 2000;
+
+    width: max-content;
+    max-width: min(420px, calc(100vw - 30px));
+    padding: 14px 20px;
+
+    background: var(--card);
+    color: var(--text);
+
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 9px;
+
+    font-size: 14px;
+    line-height: 1.4;
+
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+
+    opacity: 0;
+    transform: translate(-50%, 20px);
+
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+}
+
+.site-toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.site-toast-error {
+    border-left-color: var(--danger);
+}
+
+
+/* ========================================
+   МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ
+======================================== */
+
+.confirm-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(4px);
+}
+
+.confirm-overlay.active {
+    display: flex;
+}
+
+.confirm-modal {
+    width: 100%;
+    max-width: 400px;
+    padding: 24px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.4);
+}
+
+.confirm-modal h2 {
+    margin: 0 0 12px;
+    color: var(--text);
+    font-size: 19px;
+}
+
+.confirm-modal p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.confirm-actions button {
+    min-height: 36px;
+    padding: 8px 15px;
+
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.confirm-cancel {
+    background: #252A2A;
+    border: 1px solid var(--border);
+    color: var(--text);
+}
+
+.confirm-cancel:hover {
+    background: #303737;
+}
+
+.confirm-accept {
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    color: #171217;
+}
+
+.confirm-accept:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+}
 /* Адаптация */
 
 @media (max-width: 600px) {
@@ -2104,136 +2234,142 @@ select {
         margin-left: auto;
     }
 
-    /* ВСПЛЫВАЮЩИЕ УВЕДОМЛЕНИЯ */
-
-    .site-toast {
-        position: fixed;
-        top: 90px;
-        right: 24px;
-        z-index: 2000;
-
-        max-width: 340px;
-        min-width: 220px;
-
-        padding: 14px 18px;
-
-        background: var(--card);
-        color: var(--text);
-
-        border: 1px solid var(--border);
-        border-left: 4px solid var(--accent);
-        border-radius: 9px;
-
-        font-size: 14px;
-        line-height: 1.4;
-
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
-
-        opacity: 0;
-        transform: translateX(20px);
-
-        transition:
-            opacity 0.3s ease,
-            transform 0.3s ease;
-    }
-
-    .site-toast.show {
-        opacity: 1;
-        transform: translateX(0);
-    }
-
     /* Уведомление об ошибке */
 
     .site-toast-error {
         border-left-color: var(--danger);
     }
-    
-    /* МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ */
-
-    .confirm-overlay {
-        position: fixed;
-        inset: 0;
-        z-index: 3000;
-
-        display: none;
-        align-items: center;
-        justify-content: center;
-
-        padding: 20px;
-
-        background: rgba(0, 0, 0, 0.65);
-        backdrop-filter: blur(4px);
-    }
-
-    .confirm-overlay.active {
-        display: flex;
-    }
-
-    .confirm-modal {
-        width: 100%;
-        max-width: 400px;
-
-        padding: 24px;
-
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 12px;
-
-        box-shadow: 0 15px 45px rgba(0, 0, 0, 0.4);
-    }
-
-    .confirm-modal h2 {
-        margin: 0 0 12px;
-        color: var(--text);
-        font-size: 19px;
-    }
-
-    .confirm-modal p {
-        margin: 0;
-        color: var(--text-muted);
-        font-size: 14px;
-        line-height: 1.5;
-    }
-
-    .confirm-actions {
-        display: flex;
-        justify-content: flex-end;
-        gap: 10px;
-        margin-top: 24px;
-    }
-
-    .confirm-actions button {
-        min-height: 36px;
-        padding: 8px 15px;
-
-        border-radius: 7px;
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: 0.2s;
-    }
-
-    .confirm-cancel {
-        background: #252A2A;
-        border: 1px solid var(--border);
-        color: var(--text);
-    }
-
-    .confirm-cancel:hover {
-        background: #303737;
-    }
-
-    .confirm-accept {
-        background: var(--accent);
-        border: 1px solid var(--accent);
-        color: #171217;
-    }
-
-    .confirm-accept:hover {
-        background: var(--accent-hover);
-        border-color: var(--accent-hover);
-    }
 
     
 }
 
+/* Счётчик входящих заявок в меню */
+.friend-request-count {
+    margin-left: auto;
+    min-width: 21px;
+    height: 21px;
+    padding: 0 6px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--background);
+
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.menu-toggle {
+    position: relative;
+}
+
+/* Индикатор уведомлений на кнопке меню */
+.menu-toggle.has-notifications::after {
+    content: "";
+    position: absolute;
+
+    top: 3px;
+    right: 3px;
+
+    width: 9px;
+    height: 9px;
+
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--surface);
+
+    pointer-events: none;
+}
+
+/* Скрываем уведомление, когда меню открыто */
+.menu-toggle.active.has-notifications::after {
+    display: none;
+}
+
+/* ========================================
+   СОЦИАЛЬНЫЕ СЕТИ В ПРОФИЛЕ
+======================================== */
+
+.social-network-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.social-network-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 520px;
+}
+
+.social-network-fields label {
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.social-network-fields select,
+.social-network-fields input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.social-network-fields select {
+    cursor: pointer;
+}
+
+.social-network-fields input::placeholder {
+    color: var(--text-muted);
+}
+
+.social-network-fields select:focus,
+.social-network-fields input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(232, 114, 226, 0.12);
+}
+
+.social-network-fields select option {
+    background: var(--surface);
+    color: var(--text);
+}
+
+/* ========================================
+   СОЦИАЛЬНАЯ СЕТЬ В ЧУЖОМ ПРОФИЛЕ
+======================================== */
+
+.profile-social-link {
+    margin-top: 16px;
+}
+
+.profile-social-link a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 18px;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    background: rgba(232, 114, 226, 0.08);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.profile-social-link a:hover {
+    background: var(--accent);
+    color: var(--background);
+}

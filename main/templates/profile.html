@@ -93,7 +93,49 @@
             </div>
 
         </section>
+        
+                <!-- Социальные сети -->
+        <section class="profile-section social-network-section">
 
+            <div class="profile-section-heading">
+                <h2>Мои социальные сети</h2>
+                <p>Укажи способ связи. Контакт будет виден только твоим друзьям.</p>
+            </div>
+
+            <div class="social-network-fields">
+
+                <label for="social-network">Социальная сеть</label>
+                <select id="social-network" name="social_network">
+                    <option value="">Не выбрана</option>
+
+                    <option value="telegram"
+                        {% if profile.social_network == "telegram" %}selected{% endif %}>
+                        Telegram
+                    </option>
+
+                    <option value="instagram"
+                        {% if profile.social_network == "instagram" %}selected{% endif %}>
+                        Instagram
+                    </option>
+
+                    <option value="vk"
+                        {% if profile.social_network == "vk" %}selected{% endif %}>
+                        ВКонтакте
+                    </option>
+                </select>
+
+                <label for="social-link">Ссылка на профиль</label>
+                <input
+                    type="url"
+                    id="social-link"
+                    name="social_link"
+                    value="{{ profile.social_link }}"
+                    placeholder="https://..."
+                >
+
+            </div>
+
+        </section>
 
         <!-- Интересы -->
         <section class="profile-section">

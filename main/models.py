@@ -18,6 +18,21 @@ class Profile(models.Model):
     interests = models.JSONField(default=dict, blank=True)
     search_goals = models.JSONField(default=list, blank=True)
     important = models.JSONField(default=list, blank=True)
+    class SocialNetwork(models.TextChoices):
+        TELEGRAM = "telegram", "Telegram"
+        INSTAGRAM = "instagram", "Instagram"
+        VK = "vk", "ВКонтакте"
+
+    social_network = models.CharField(
+        max_length=20,
+        choices=SocialNetwork.choices,
+        blank=True
+    )
+
+    social_link = models.URLField(
+        max_length=500,
+        blank=True
+    )
 
     def __str__(self):
         return self.user.username
