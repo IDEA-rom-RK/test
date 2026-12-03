@@ -66,9 +66,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // ПОИСК ПОЛЬЗОВАТЕЛЕЙ
 
-    
-    // ПОИСК ПОЛЬЗОВАТЕЛЕЙ
-
     const searchInput = document.querySelector("#user-search-input");
     const resultsContainer = document.querySelector("#search-results");
     const spinner = document.querySelector("#search-spinner");
@@ -309,173 +306,194 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // СИСТЕМА ДРУЗЕЙ
+// ВСПЛЫВАЮЩИЕ УВЕДОМЛЕНИЯ
 
-    const friendActions = document.querySelector("#friend-actions");
+function showToast(message, type = "success") {
 
-    if (friendActions) {
+    const toast = document.createElement("div");
 
-        friendActions.addEventListener("click", async (event) => {
+    toast.className = `site-toast site-toast-${type}`;
+    toast.textContent = message;
 
-            const button = event.target.closest("button[data-action]");
+    document.body.appendChild(toast);
 
-            if (!button) {
-                return;
-            }
+    // Плавное появление
+    requestAnimationFrame(() => {
+        toast.classList.add("show");
+    });
 
-            const action = button.dataset.action;
-            const userId = friendActions.dataset.userId;
-            const requestId = friendActions.dataset.requestId;
+    // Удаление через 5 секунд
+    setTimeout(() => {
+        toast.classList.remove("show");
 
-            const urls = {
-                send: "/friends/send/",
-                cancel: "/friends/cancel/",
-                accept: "/friends/accept/",
-                reject: "/friends/reject/",
-                remove: "/friends/remove/"
-            };
+        setTimeout(() => {
+            toast.remove();
+        }, 300);
 
-            if (!urls[action]) {
-                return;
-            }
+    }, 3000);
+}
 
-            if (
-                action === "remove" &&
-                !confirm("Вы действительно хотите удалить этого пользователя из друзей?")
-            ) {
-                return;
-            }
+// МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ
 
-            const csrfToken = friendActions.querySelector(
-                '[name="csrfmiddlewaretoken"]'
-            )?.value;
+const confirmOverlay = document.querySelector("#confirm-overlay");
+const confirmCancel = document.querySelector("#confirm-cancel");
+const confirmAccept = document.querySelector("#confirm-accept");
 
-            if (!csrfToken) {
-                alert("Не удалось получить CSRF-токен.");
-                return;
-            }
+let confirmCallback = null;
 
-            const data = new URLSearchParams();
-
-            if (action === "send" || action === "remove") {
-                data.set("user_id", userId);
-            } else {
-                data.set("request_id", requestId);
-            }
-
-            button.disabled = true;
-
-            try {
-                const response = await fetch(urls[action], {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/x-www-form-urlencoded",
-                        "X-CSRFToken": csrfToken,
-                        "X-Requested-With": "XMLHttpRequest"
-                    },
-                    body: data.toString()
-                });
-
-                const result = await response.json();
-
-                if (!response.ok || !result.success) {
-                    throw new Error(
-                        result.message || "Не удалось выполнить действие."
-                    );
-                }
-
-                alert(result.message);
-                window.location.reload();
-
-            } catch (error) {
-                alert(error.message);
-                button.disabled = false;
-                console.error("Ошибка системы друзей:", error);
-            }
-        });
+function showConfirm(callback) {
+    if (!confirmOverlay || !confirmCancel || !confirmAccept) {
+        showToast("Не удалось открыть окно подтверждения.", "error");
+        return;
     }
 
-        // ДЕЙСТВИЯ НА СТРАНИЦЕ ДРУЗЕЙ
+    confirmCallback = callback;
+    confirmOverlay.classList.add("active");
+}
 
-    const friendsPage = document.querySelector(".friends-page");
-
-    if (friendsPage) {
-
-        friendsPage.addEventListener("click", async (event) => {
-
-            const button = event.target.closest("button[data-action]");
-
-            if (!button) {
-                return;
-            }
-
-            const action = button.dataset.action;
-
-            const urls = {
-                accept: "/friends/accept/",
-                reject: "/friends/reject/",
-                cancel: "/friends/cancel/",
-                remove: "/friends/remove/"
-            };
-
-            if (!urls[action]) {
-                return;
-            }
-
-            if (
-                action === "remove" &&
-                !confirm("Удалить этого пользователя из друзей?")
-            ) {
-                return;
-            }
-
-            const csrfToken = document.querySelector(
-                'input[name="csrfmiddlewaretoken"]'
-            )?.value;
-
-            if (!csrfToken) {
-                alert("Не удалось получить CSRF-токен.");
-                return;
-            }
-
-            const data = new URLSearchParams();
-
-            if (action === "remove") {
-                data.set("user_id", button.dataset.userId);
-            } else {
-                data.set("request_id", button.dataset.requestId);
-            }
-
-            button.disabled = true;
-
-            try {
-                const response = await fetch(urls[action], {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/x-www-form-urlencoded",
-                        "X-CSRFToken": csrfToken,
-                        "X-Requested-With": "XMLHttpRequest"
-                    },
-                    body: data.toString()
-                });
-
-                const result = await response.json();
-
-                if (!response.ok || !result.success) {
-                    throw new Error(
-                        result.message || "Не удалось выполнить действие."
-                    );
-                }
-
-                alert(result.message);
-                window.location.reload();
-
-            } catch (error) {
-                alert(error.message);
-                button.disabled = false;
-                console.error("Ошибка страницы друзей:", error);
-            }
-        });
+function closeConfirm() {
+    if (confirmOverlay) {
+        confirmOverlay.classList.remove("active");
     }
+
+    confirmCallback = null;
+}
+
+confirmCancel.addEventListener("click", closeConfirm);
+
+if (confirmCancel) {
+    confirmCancel.addEventListener("click", closeConfirm);
+}
+
+if (confirmOverlay) {
+    confirmOverlay.addEventListener("click", (event) => {
+        if (event.target === confirmOverlay) {
+            closeConfirm();
+        }
+    });
+}
+
+if (confirmAccept) {
+    confirmAccept.addEventListener("click", () => {
+        if (confirmCallback) {
+            const callback = confirmCallback;
+            closeConfirm();
+            callback();
+        }
+    });
+}
+
+
+// ДЕЙСТВИЯ СИСТЕМЫ ДРУЗЕЙ
+
+const friendContainers = document.querySelectorAll(
+    "#friend-actions, .friends-page"
+);
+
+const friendUrls = {
+    send: "/friends/send/",
+    cancel: "/friends/cancel/",
+    accept: "/friends/accept/",
+    reject: "/friends/reject/",
+    remove: "/friends/remove/"
+};
+
+// Отправка запроса на сервер
+async function executeFriendAction(button, container, action) {
+
+    const url = friendUrls[action];
+
+    const csrfToken = container.querySelector(
+        '[name="csrfmiddlewaretoken"]'
+    )?.value || document.querySelector(
+        '[name="csrfmiddlewaretoken"]'
+    )?.value;
+
+    if (!csrfToken) {
+        showToast("Не удалось получить CSRF-токен.", "error");
+        return;
+    }
+
+    const data = new URLSearchParams();
+
+    if (action === "send") {
+        data.set("user_id", container.dataset.userId);
+
+    } else if (action === "remove") {
+        data.set(
+            "user_id",
+            button.dataset.userId || container.dataset.userId
+        );
+
+    } else {
+        data.set(
+            "request_id",
+            button.dataset.requestId || container.dataset.requestId
+        );
+    }
+
+    button.disabled = true;
+
+    try {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded",
+                "X-CSRFToken": csrfToken,
+                "X-Requested-With": "XMLHttpRequest"
+            },
+            body: data.toString()
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || "Не удалось выполнить действие."
+            );
+        }
+
+        showToast(result.message);
+
+        setTimeout(() => {
+            window.location.reload();
+        }, 3000);
+
+    } catch (error) {
+        showToast(error.message, "error");
+        button.disabled = false;
+        console.error("Ошибка системы друзей:", error);
+    }
+}
+
+// Обработчики кнопок
+friendContainers.forEach(container => {
+
+    container.addEventListener("click", (event) => {
+
+        const button = event.target.closest("button[data-action]");
+
+        if (!button || !container.contains(button)) {
+            return;
+        }
+
+        const action = button.dataset.action;
+
+        if (!friendUrls[action]) {
+            return;
+        }
+
+        // Для удаления сначала показываем окно подтверждения
+        if (action === "remove") {
+            showConfirm(() => {
+                executeFriendAction(button, container, action);
+            });
+
+            return;
+        }
+
+        executeFriendAction(button, container, action);
+
+    });
 
 });

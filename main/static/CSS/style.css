@@ -2063,6 +2063,177 @@ select {
         width: 100%;
         justify-content: flex-start;
     }
+
+    /* Действия дружбы в профиле */
+
+    .friend-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+
+        width: 100%;
+        box-sizing: border-box;
+        margin-top: 14px;
+    }
+
+    /* Метка статуса дружбы */
+
+    .friend-status-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        min-height: 26px;
+        padding: 4px 9px;
+
+        border: 1px solid rgba(232, 114, 226, 0.3);
+        border-radius: 999px;
+
+        background: rgba(232, 114, 226, 0.1);
+        color: var(--accent);
+
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    /* Кнопка удаления — у правого края */
+
+    .friend-actions[data-status="friends"] [data-action="remove"] {
+        margin-left: auto;
+    }
+
+    /* ВСПЛЫВАЮЩИЕ УВЕДОМЛЕНИЯ */
+
+    .site-toast {
+        position: fixed;
+        top: 90px;
+        right: 24px;
+        z-index: 2000;
+
+        max-width: 340px;
+        min-width: 220px;
+
+        padding: 14px 18px;
+
+        background: var(--card);
+        color: var(--text);
+
+        border: 1px solid var(--border);
+        border-left: 4px solid var(--accent);
+        border-radius: 9px;
+
+        font-size: 14px;
+        line-height: 1.4;
+
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+
+        opacity: 0;
+        transform: translateX(20px);
+
+        transition:
+            opacity 0.3s ease,
+            transform 0.3s ease;
+    }
+
+    .site-toast.show {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    /* Уведомление об ошибке */
+
+    .site-toast-error {
+        border-left-color: var(--danger);
+    }
+    
+    /* МОДАЛЬНОЕ ОКНО ПОДТВЕРЖДЕНИЯ */
+
+    .confirm-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 3000;
+
+        display: none;
+        align-items: center;
+        justify-content: center;
+
+        padding: 20px;
+
+        background: rgba(0, 0, 0, 0.65);
+        backdrop-filter: blur(4px);
+    }
+
+    .confirm-overlay.active {
+        display: flex;
+    }
+
+    .confirm-modal {
+        width: 100%;
+        max-width: 400px;
+
+        padding: 24px;
+
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+
+        box-shadow: 0 15px 45px rgba(0, 0, 0, 0.4);
+    }
+
+    .confirm-modal h2 {
+        margin: 0 0 12px;
+        color: var(--text);
+        font-size: 19px;
+    }
+
+    .confirm-modal p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .confirm-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 24px;
+    }
+
+    .confirm-actions button {
+        min-height: 36px;
+        padding: 8px 15px;
+
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .confirm-cancel {
+        background: #252A2A;
+        border: 1px solid var(--border);
+        color: var(--text);
+    }
+
+    .confirm-cancel:hover {
+        background: #303737;
+    }
+
+    .confirm-accept {
+        background: var(--accent);
+        border: 1px solid var(--accent);
+        color: #171217;
+    }
+
+    .confirm-accept:hover {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+    }
+
     
 }
 
