@@ -2420,13 +2420,11 @@ select {
     margin-top: 16px;
 }
 
-/* КНОПКА УДАЛЕНИЯ ИЗ ДРУЗЕЙ */
+
 
 /* ========================================
    ОПАСНЫЕ ДЕЙСТВИЯ
 ======================================== */
-
-/* Общий стиль */
 
 .logout-button,
 .friend-actions [data-action="remove"],
@@ -2438,11 +2436,8 @@ select {
     background: rgba(223, 102, 102, 0.08);
     border: 1px solid rgba(223, 102, 102, 0.35);
     color: var(--danger);
-
     transition: 0.2s ease;
 }
-
-/* Наведение */
 
 .logout-button:hover,
 .friend-actions [data-action="remove"]:hover,
@@ -2454,4 +2449,63 @@ select {
     background: rgba(223, 102, 102, 0.18);
     border-color: var(--danger);
     color: #F08080;
+}
+
+
+/* ========================================
+   СОЦИАЛЬНЫЕ СЕТИ В ПРОФИЛЕ
+======================================== */
+
+.profile-social-link {
+    margin-top: 16px;
+}
+
+.profile-social-link a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--text);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    transition: 0.2s ease;
+}
+
+.profile-social-link a:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(232, 114, 226, 0.06);
+}
+
+.social-link-icon {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.profile-social-empty {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-width: 320px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card);
+}
+
+.profile-social-empty-title {
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.profile-social-empty-description {
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.5;
 }

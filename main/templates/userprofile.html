@@ -78,36 +78,43 @@
                 </div>
             {% endif %}
             {% if user.is_authenticated and friend_status == "friends" %}
-
                 <div class="profile-social-link">
 
                     {% if social_network and social_link %}
 
                         {% if social_network == "telegram" %}
                             <a href="{{ social_link }}" target="_blank" rel="noopener noreferrer">
-                                Telegram
+                                <span class="social-link-icon">✈</span>
+                                <span>Написать в Telegram</span>
                             </a>
+
                         {% elif social_network == "instagram" %}
                             <a href="{{ social_link }}" target="_blank" rel="noopener noreferrer">
-                                Instagram
+                                <span class="social-link-icon">◎</span>
+                                <span>Открыть профиль Instagram</span>
                             </a>
+
                         {% elif social_network == "vk" %}
                             <a href="{{ social_link }}" target="_blank" rel="noopener noreferrer">
-                                ВКонтакте
+                                <span class="social-link-icon">ВК</span>
+                                <span>Открыть профиль ВКонтакте</span>
                             </a>
                         {% endif %}
 
                     {% else %}
 
-                        <p class="profile-muted">
-                            Пользователь пока не указал способ связи.
-                        </p>
+                        <div class="profile-social-empty">
+                            <span class="profile-social-empty-title">Контакты не указаны</span>
+                            <span class="profile-social-empty-description">
+                                Пользователь пока не добавил способ связи.
+                            </span>
+                        </div>
 
                     {% endif %}
 
                 </div>
-
             {% endif %}
+
 
         </div>
     </section>
