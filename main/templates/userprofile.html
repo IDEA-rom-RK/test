@@ -76,18 +76,18 @@
 
                 <div class="profile-social-link">
 
-                    {% if profile.social_network and profile.social_link %}
+                    {% if social_network and social_link %}
 
-                        {% if profile.social_network == "telegram" %}
-                            <a href="{{ profile.social_link }}" target="_blank" rel="noopener noreferrer">
+                        {% if social_network == "telegram" %}
+                            <a href="{{ social_link }}" target="_blank" rel="noopener noreferrer">
                                 Telegram
                             </a>
-                        {% elif profile.social_network == "instagram" %}
-                            <a href="{{ profile.social_link }}" target="_blank" rel="noopener noreferrer">
+                        {% elif social_network == "instagram" %}
+                            <a href="{{ social_link }}" target="_blank" rel="noopener noreferrer">
                                 Instagram
                             </a>
-                        {% elif profile.social_network == "vk" %}
-                            <a href="{{ profile.social_link }}" target="_blank" rel="noopener noreferrer">
+                        {% elif social_network == "vk" %}
+                            <a href="{{ social_link }}" target="_blank" rel="noopener noreferrer">
                                 ВКонтакте
                             </a>
                         {% endif %}

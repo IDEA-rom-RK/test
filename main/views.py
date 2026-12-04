@@ -101,7 +101,7 @@ def profile_view(request):
 
             if (
                 not allowed_domains
-                or parsed_link.scheme not in ("http", "https")
+                or parsed_link.scheme != "https"
                 or parsed_link.hostname not in allowed_domains
                 or not parsed_link.path.strip("/")
             ):
@@ -264,6 +264,7 @@ def search_page(request):
     return render(request, "searching.html")
 
 
+
 def anthrprofile_view(request, username):
     profile_user = get_object_or_404(User, username=username)
     profile = Profile.objects.filter(user=profile_user).first()
@@ -276,8 +277,7 @@ def anthrprofile_view(request, username):
         except Exception:
             avatar_url = None
 
-    # Определяем отношения между текущим пользователем
-    # и владельцем открытого профиля.
+    # Определяем отношения между пользователями.
     friend_status = "none"
     friend_request_id = None
 
@@ -305,13 +305,28 @@ def anthrprofile_view(request, username):
                 elif friendship.status == FriendRequest.Status.REJECTED:
                     friend_status = "none"
 
+    # Передаём контакты только друзьям.
+    social_network = None
+    social_link = None
+
+    if (
+        request.user.is_authenticated
+        and friend_status == "friends"
+        and profile
+    ):
+        social_network = profile.social_network
+        social_link = profile.social_link
+
     return render(request, "userprofile.html", {
         "profile": profile,
         "profile_user": profile_user,
         "avatar_url": avatar_url,
         "friend_status": friend_status,
+        "social_network": social_network,
+        "social_link": social_link,
         "friend_request_id": friend_request_id,
     })
+
 
 
 # ==================================================
