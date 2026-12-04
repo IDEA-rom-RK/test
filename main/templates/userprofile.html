@@ -28,6 +28,11 @@
                 <div class="profile-info">
             <h1>{{ profile_user.username }}</h1>
 
+            <div class="profile-friends-count">
+                <span class="profile-friends-count-label">Друзья</span>
+                <span class="profile-friends-count-number">{{ friends_count }}</span>
+            </div>
+
             {% if profile and profile.description %}
                 <p>{{ profile.description }}</p>
             {% else %}

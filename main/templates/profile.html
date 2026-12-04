@@ -298,20 +298,26 @@
 
         <div class="profile-actions">
 
-            <form method="post" action="{% url 'logout' %}" class="profile-logout-form">
-                {% csrf_token %}
-                <button type="submit" class="logout-button">
-                    Выйти из аккаунта
-                </button>
-            </form>
+                </form>
 
-            <button
-                type="submit"
-                form="profile-edit-form"
-                class="save-profile"
-            >
-                Сохранить изменения
+    <div class="profile-actions">
+
+        <form method="post" action="{% url 'logout' %}" class="profile-logout-form">
+            {% csrf_token %}
+            <button type="submit" class="logout-button">
+                Выйти из аккаунта
             </button>
+        </form>
+
+        <button
+            type="submit"
+            form="profile-edit-form"
+            class="save-profile"
+        >
+            Сохранить изменения
+        </button>
+
+    </div>
 
         </div>
 

@@ -305,6 +305,12 @@ def anthrprofile_view(request, username):
                 elif friendship.status == FriendRequest.Status.REJECTED:
                     friend_status = "none"
 
+    # Подсчитываем количество друзей пользователя.
+    friends_count = FriendRequest.objects.filter(
+        Q(sender=profile_user) | Q(receiver=profile_user),
+        status=FriendRequest.Status.ACCEPTED
+    ).count()
+
     # Передаём контакты только друзьям.
     social_network = None
     social_link = None
@@ -325,6 +331,7 @@ def anthrprofile_view(request, username):
         "social_network": social_network,
         "social_link": social_link,
         "friend_request_id": friend_request_id,
+        "friends_count": friends_count,
     })
 
 
