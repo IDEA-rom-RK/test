@@ -12,6 +12,9 @@ from django.views.decorators.http import require_GET, require_POST
 from django.db.models import Q, Exists, OuterRef
 from django.db import transaction
 from django.utils import timezone
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def base(request):
@@ -126,6 +129,11 @@ def profile_view(request):
                 messages.error(request, str(error))
                 return redirect("profile")
             except Exception:
+                logger.exception(
+                    "Avatar upload failed for user_id=%s",
+                    request.user.id
+                )
+
                 messages.error(
                     request,
                     "Не удалось загрузить изображение. Попробуйте позже."
@@ -415,6 +423,7 @@ def send_friend_request(request):
     })
 
 
+
 @login_required(login_url="log")
 @require_POST
 def cancel_friend_request(request):
@@ -426,20 +435,22 @@ def cancel_friend_request(request):
             "message": "Не указана заявка."
         }, status=400)
 
-    friend_request = get_object_or_404(
-        FriendRequest,
+    deleted_count, _ = FriendRequest.objects.filter(
         pk=request_id,
         sender=request.user,
         status=FriendRequest.Status.PENDING
-    )
-
-    friend_request.delete()
+    ).delete()
 
     return JsonResponse({
         "success": True,
         "status": "none",
-        "message": "Заявка отменена."
+        "message": (
+            "Заявка отменена."
+            if deleted_count
+            else "Заявка уже была отменена или обработана."
+        )
     })
+
 
 
 @login_required(login_url="log")
@@ -499,6 +510,7 @@ def reject_friend_request(request):
     })
 
 
+
 @login_required(login_url="log")
 @require_POST
 def remove_friend(request):
@@ -518,26 +530,24 @@ def remove_friend(request):
             "message": "Некорректный пользователь."
         }, status=400)
 
-    friend_request = FriendRequest.objects.filter(
+    updated_count = FriendRequest.objects.filter(
         Q(sender=request.user, receiver=friend)
         | Q(sender=friend, receiver=request.user),
         status=FriendRequest.Status.ACCEPTED
-    ).order_by("-created_at").first()
-
-    if not friend_request:
-        return JsonResponse({
-            "success": False,
-            "message": "Пользователь не находится у вас в друзьях."
-        }, status=404)
-
-    friend_request.status = FriendRequest.Status.REJECTED
-    friend_request.save(update_fields=["status"])
+    ).update(
+        status=FriendRequest.Status.REJECTED
+    )
 
     return JsonResponse({
         "success": True,
         "status": "none",
-        "message": "Пользователь удалён из друзей."
+        "message": (
+            "Пользователь удалён из друзей."
+            if updated_count
+            else "Пользователь уже не находится в списке друзей."
+        )
     })
+
 
 @login_required(login_url="log")
 def friends_view(request):
