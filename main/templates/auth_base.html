@@ -1,0 +1,56 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<section class="auth-page">
+
+    <!-- ЛЕВАЯ ЧАСТЬ: СЛАЙДЕР -->
+    <div class="auth-visual">
+
+        <div class="auth-slider">
+
+            <div class="auth-slide active">
+                <div class="auth-slide-content">
+                    <h2>InterSphere</h2>
+                    <p>Находи людей с похожими интересами.</p>
+                </div>
+            </div>
+
+            <div class="auth-slide">
+                <div class="auth-slide-content">
+                    <h2>Общение</h2>
+                    <p>Знакомься, общайся и находи новых друзей.</p>
+                </div>
+            </div>
+
+            <div class="auth-slide">
+                <div class="auth-slide-content">
+                    <h2>Твои интересы</h2>
+                    <p>Открывай для себя новые увлечения вместе с другими.</p>
+                </div>
+            </div>
+
+            <button type="button" class="auth-prev" aria-label="Предыдущий слайд">
+                &#10094;
+            </button>
+
+            <button type="button" class="auth-next" aria-label="Следующий слайд">
+                &#10095;
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- ПРАВАЯ ЧАСТЬ: ФОРМА -->
+    <div class="auth-form-area">
+
+        {% block auth_content %}
+        {% endblock %}
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -469,6 +469,49 @@ async function executeFriendAction(button, container, action) {
     }
 }
 
+    // СЛАЙДЕР АВТОРИЗАЦИИ
+
+    const authSlides = document.querySelectorAll(".auth-slide");
+    const authPrevButton = document.querySelector(".auth-prev");
+    const authNextButton = document.querySelector(".auth-next");
+
+    if (
+        authSlides.length > 0 &&
+        authPrevButton &&
+        authNextButton
+    ) {
+        let currentAuthSlide = 0;
+        let authSliderInterval;
+
+        function showAuthSlide(index) {
+            authSlides[currentAuthSlide].classList.remove("active");
+
+            currentAuthSlide = (index + authSlides.length) % authSlides.length;
+
+            authSlides[currentAuthSlide].classList.add("active");
+        }
+
+        function startAuthSlider() {
+            clearInterval(authSliderInterval);
+
+            authSliderInterval = setInterval(() => {
+                showAuthSlide(currentAuthSlide + 1);
+            }, 5000);
+        }
+
+        authPrevButton.addEventListener("click", () => {
+            showAuthSlide(currentAuthSlide - 1);
+            startAuthSlider();
+        });
+
+        authNextButton.addEventListener("click", () => {
+            showAuthSlide(currentAuthSlide + 1);
+            startAuthSlider();
+        });
+
+        startAuthSlider();
+    }
+
 // Обработчики кнопок
 friendContainers.forEach(container => {
 

@@ -1,32 +1,50 @@
 
-{% extends "base.html" %}
+{% extends "auth_base.html" %}
 
-{% block title %}Вход — OkItIsIDEA{% endblock %}
+{% block title %}Вход — InterSphere{% endblock %}
 
-{% block content %}
+{% block auth_content %}
 
-    <h1>Вход в аккаунт</h1>
+<div class="auth-form-container">
 
-    <form method="post">
+    <h1>С возвращением</h1>
+    <p class="auth-subtitle">Войди в свой аккаунт InterSphere</p>
+
+    <form method="post" class="auth-form" novalidate>
         {% csrf_token %}
-            {% if form.non_field_errors %}
-                <div class="form-errors">
-            {{ form.non_field_errors }}
-                </div>
-            {% endif %}
-        {{ form.as_p }}
-            {% if form.errors %}
-                <p class="form-error-message">
-                    Проверьте выделенные поля.
-                </p>
-            {% endif %}
 
-        <button type="submit">Войти</button>
+        {% if form.non_field_errors %}
+            <div class="auth-errors">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="auth-field">
+            <label for="{{ form.username.id_for_label }}">Логин</label>
+            {{ form.username }}
+            {% for error in form.username.errors %}
+                <p class="auth-field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="auth-field">
+            <label for="{{ form.password.id_for_label }}">Пароль</label>
+            {{ form.password }}
+            {% for error in form.password.errors %}
+                <p class="auth-field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="auth-submit">
+            Войти
+        </button>
     </form>
 
-    <p>
+    <p class="auth-switch">
         Нет аккаунта?
         <a href="{% url 'Register' %}">Зарегистрироваться</a>
     </p>
+
+</div>
 
 {% endblock %}

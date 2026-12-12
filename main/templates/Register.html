@@ -1,32 +1,73 @@
 
-{% extends "base.html" %}
+{% extends "auth_base.html" %}
 
-{% block title %}Регистрация — OkItIsIDEA{% endblock %}
+{% block title %}Регистрация — InterSphere{% endblock %}
 
-{% block content %}
+{% block auth_content %}
+
+<div class="auth-form-container">
 
     <h1>Создание аккаунта</h1>
+    <p class="auth-subtitle">Присоединяйся к InterSphere</p>
 
-    <form method="post">
+    <form method="post" class="auth-form" novalidate>
         {% csrf_token %}
-            {% if form.non_field_errors %}
-                <div class="form-errors">
-                    {{ form.non_field_errors }}
-                </div>
-            {% endif %}
-        {{ form.as_p }}
-            {% if form.errors %}
-                <p class="form-error-message">
-                    Проверьте выделенные поля.
-                </p>
+
+        {% if form.non_field_errors %}
+            <div class="auth-errors">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="auth-field">
+            <label for="{{ form.username.id_for_label }}">Логин</label>
+            {{ form.username }}
+
+            {% if form.username.help_text %}
+                <small>{{ form.username.help_text }}</small>
             {% endif %}
 
-        <button type="submit">Зарегистрироваться</button>
+            {% for error in form.username.errors %}
+                <p class="auth-field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="auth-field">
+            <label for="{{ form.password1.id_for_label }}">Пароль</label>
+            {{ form.password1 }}
+
+            {% if form.password1.help_text %}
+                <small>{{ form.password1.help_text }}</small>
+            {% endif %}
+
+            {% for error in form.password1.errors %}
+                <p class="auth-field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <div class="auth-field">
+            <label for="{{ form.password2.id_for_label }}">Повторите пароль</label>
+            {{ form.password2 }}
+
+            {% if form.password2.help_text %}
+                <small>{{ form.password2.help_text }}</small>
+            {% endif %}
+
+            {% for error in form.password2.errors %}
+                <p class="auth-field-error">{{ error }}</p>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="auth-submit">
+            Зарегистрироваться
+        </button>
     </form>
 
-    <p>
+    <p class="auth-switch">
         Уже есть аккаунт?
         <a href="{% url 'log' %}">Войти</a>
     </p>
+
+</div>
 
 {% endblock %}
