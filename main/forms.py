@@ -29,6 +29,21 @@ class RegisterForm(UserCreationForm):
             "autocomplete": "username"
         })
     )
+    
+    email = forms.EmailField(
+        label="Электронная почта",
+        required=True,
+        max_length=254,
+        error_messages={
+            "required": "Введите электронную почту.",
+            "invalid": "Введите корректный адрес электронной почты.",
+        },
+        widget=forms.EmailInput(attrs={
+            "placeholder": "example@mail.com",
+            "autocomplete": "email"
+        })
+    )
+    
 
     password1 = forms.CharField(
         label="Пароль",
@@ -56,9 +71,18 @@ class RegisterForm(UserCreationForm):
         })
     )
 
+    def clean_email(self):
+        email = self.cleaned_data.get("email")
+
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(
+                "Этот адрес электронной почты уже используется."
+            )
+        return email
+
     class Meta:
         model = User
-        fields = ("username", "password1", "password2")
+        fields = ("username", "email", "password1", "password2")
 
     def clean_password1(self):
         password = self.cleaned_data.get("password1")
@@ -75,13 +99,13 @@ class RegisterForm(UserCreationForm):
 class LoginForm(AuthenticationForm):
 
     username = forms.CharField(
-        label="Логин",
+        label="Логин или электронная почта",
         required=True,
         error_messages={
-            "required": "Введите логин."
+            "required": "Введите логин или электронную почту."
         },
         widget=forms.TextInput(attrs={
-            "placeholder": "Ваш логин",
+            "placeholder": "Логин или электронную почту",
             "autocomplete": "username"
         })
     )
@@ -97,3 +121,16 @@ class LoginForm(AuthenticationForm):
             "autocomplete": "current-password"
         })
     )
+
+    def clean_username(self):
+        username = self.cleaned_data.get("username")
+
+        if username and "@" in username:
+            user = User.objects.filter(
+                email__iexact=username
+            ).first()
+
+            if user:
+                return user.username
+
+        return username
