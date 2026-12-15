@@ -5,8 +5,10 @@
 
 <section class="auth-page">
 
-    <!-- ЛЕВАЯ ЧАСТЬ: СЛАЙДЕР -->
+    <!-- ЛЕВАЯ ЧАСТЬ: СЛАЙДЕР ИЛИ ИНСТРУКЦИЯ -->
     <div class="auth-visual">
+
+        {% block auth_visual %}
 
         <div class="auth-slider">
 
@@ -41,9 +43,11 @@
 
         </div>
 
+        {% endblock %}
+
     </div>
 
-    <!-- ПРАВАЯ ЧАСТЬ: ФОРМА -->
+    <!-- ПРАВАЯ ЧАСТЬ: СОДЕРЖИМОЕ СТРАНИЦЫ -->
     <div class="auth-form-area">
 
         {% block auth_content %}

@@ -34,6 +34,10 @@
                 <p class="auth-field-error">{{ error }}</p>
             {% endfor %}
         </div>
+        
+        <a href="{% url 'password_reset' %}" class="auth-forgot-password">
+            Забыли пароль?
+        </a>
 
         <button type="submit" class="auth-submit">
             Войти
