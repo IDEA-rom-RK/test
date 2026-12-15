@@ -96,6 +96,7 @@
         
                 <!-- Социальные сети -->
 
+        <!-- Социальные сети -->
         <section class="profile-section social-network-section">
 
             <div class="profile-section-heading">
@@ -103,50 +104,75 @@
                 <p>Укажи ссылки на свои профили. Контакты будут видны только твоим друзьям.</p>
             </div>
 
-            <div class="social-network-fields">
+            <div class="social-links-editor">
 
-                <div class="social-input-group">
-                    <label for="social-telegram">Telegram</label>
-                    <input
-                        type="url"
-                        id="social-telegram"
-                        name="social_telegram"
-                        value="{{ profile.social_links.telegram|default:'' }}"
-                        placeholder="https://t.me/username"
-                    >
+                <div id="social-links-list">
+
+                    {% for social in profile.social_links %}
+                        <div class="social-link-item">
+
+                            <input
+                                type="hidden"
+                                name="social_network"
+                                value="{{ social.network }}"
+                            >
+
+                            <div class="social-link-content">
+                                <label>
+                                    {% if social.network == "telegram" %}
+                                        Telegram
+                                    {% elif social.network == "instagram" %}
+                                        Instagram
+                                    {% elif social.network == "vk" %}
+                                        ВКонтакте
+                                    {% elif social.network == "discord" %}
+                                        Discord
+                                    {% endif %}
+                                </label>
+
+                                <input
+                                    type="url"
+                                    name="social_url"
+                                    value="{{ social.url }}"
+                                    placeholder="Вставь ссылку на профиль"
+                                >
+                            </div>
+
+                            <button
+                                type="button"
+                                class="social-remove-button"
+                                aria-label="Удалить контакт"
+                            >
+                                ×
+                            </button>
+
+                        </div>
+                    {% endfor %}
+
                 </div>
 
-                <div class="social-input-group">
-                    <label for="social-instagram">Instagram</label>
-                    <input
-                        type="url"
-                        id="social-instagram"
-                        name="social_instagram"
-                        value="{{ profile.social_links.instagram|default:'' }}"
-                        placeholder="https://instagram.com/username"
+                <div id="social-add-container">
+                    <button
+                        type="button"
+                        id="social-add-button"
+                        class="social-add-button"
                     >
-                </div>
+                        {% if profile.social_links %}
+                            + Добавить ещё
+                        {% else %}
+                            + Добавить
+                        {% endif %}
+                    </button>
 
-                <div class="social-input-group">
-                    <label for="social-vk">ВКонтакте</label>
-                    <input
-                        type="url"
-                        id="social-vk"
-                        name="social_vk"
-                        value="{{ profile.social_links.vk|default:'' }}"
-                        placeholder="https://vk.com/username"
-                    >
-                </div>
-
-                <div class="social-input-group">
-                    <label for="social-discord">Discord</label>
-                    <input
-                        type="url"
-                        id="social-discord"
-                        name="social_discord"
-                        value="{{ profile.social_links.discord|default:'' }}"
-                        placeholder="https://discord.com/users/..."
-                    >
+                    <div id="social-network-selector" hidden>
+                        <select id="social-network-select">
+                            <option value="">Выбери социальную сеть</option>
+                            <option value="telegram">Telegram</option>
+                            <option value="instagram">Instagram</option>
+                            <option value="vk">ВКонтакте</option>
+                            <option value="discord">Discord</option>
+                        </select>
+                    </div>
                 </div>
 
             </div>

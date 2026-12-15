@@ -1,5 +1,5 @@
 
-document.addEventListener("DOMContentLoaded", () => {
+const initializePage = () => {
 
     // ВЫПАДАЮЩЕЕ МЕНЮ
 
@@ -552,6 +552,117 @@ friendContainers.forEach(container => {
         executeFriendAction(button, container, action);
 
     });
+    });
 
-});
-});
+// РЕДАКТОР СОЦИАЛЬНЫХ КОНТАКТОВ
+
+const socialLinksList = document.querySelector("#social-links-list");
+const socialAddButton = document.querySelector("#social-add-button");
+const socialSelector = document.querySelector("#social-network-selector");
+const socialSelect = document.querySelector("#social-network-select");
+
+if (
+    socialLinksList &&
+    socialAddButton &&
+    socialSelector &&
+    socialSelect
+) {
+
+    // Открытие и закрытие списка социальных сетей
+    socialAddButton.addEventListener("click", () => {
+        socialSelector.hidden = !socialSelector.hidden;
+    });
+
+    // Добавление выбранной социальной сети
+    socialSelect.addEventListener("change", () => {
+        const network = socialSelect.value;
+
+        if (!network) {
+            return;
+        }
+
+        const networkNames = {
+            telegram: "Telegram",
+            instagram: "Instagram",
+            vk: "ВКонтакте",
+            discord: "Discord"
+        };
+
+        if (!networkNames[network]) {
+            return;
+        }
+
+        const item = document.createElement("div");
+        item.className = "social-link-item";
+
+        const hiddenInput = document.createElement("input");
+        hiddenInput.type = "hidden";
+        hiddenInput.name = "social_network";
+        hiddenInput.value = network;
+
+        const content = document.createElement("div");
+        content.className = "social-link-content";
+
+        const label = document.createElement("label");
+        label.textContent = networkNames[network];
+
+        const input = document.createElement("input");
+        input.type = "url";
+        input.name = "social_url";
+        input.placeholder = "Вставь ссылку на профиль";
+
+        const removeButton = document.createElement("button");
+        removeButton.type = "button";
+        removeButton.className = "social-remove-button";
+        removeButton.textContent = "×";
+        removeButton.setAttribute("aria-label", "Удалить контакт");
+
+        content.append(label, input);
+        item.append(hiddenInput, content, removeButton);
+
+        socialLinksList.appendChild(item);
+
+        socialSelector.hidden = true;
+        socialSelect.value = "";
+
+        updateSocialAddButton();
+
+        input.focus();
+    });
+
+    // Удаление контакта
+    socialLinksList.addEventListener("click", (event) => {
+        const removeButton = event.target.closest(
+            ".social-remove-button"
+        );
+
+        if (!removeButton) {
+            return;
+        }
+
+        removeButton.closest(".social-link-item").remove();
+
+        updateSocialAddButton();
+    });
+
+    // Обновление текста кнопки
+    function updateSocialAddButton() {
+        const hasContacts = socialLinksList.children.length > 0;
+
+        socialAddButton.textContent = hasContacts
+            ? "+ Добавить ещё"
+            : "+ Добавить";
+    }
+
+        updateSocialAddButton();
+        }
+
+        };
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initializePage);
+        } 
+        else {
+            initializePage();
+        }
+        

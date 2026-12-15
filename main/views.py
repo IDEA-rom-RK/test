@@ -81,12 +81,8 @@ def profile_view(request):
 
         from urllib.parse import urlparse
 
-        social_links = {
-            "telegram": request.POST.get("social_telegram", "").strip(),
-            "instagram": request.POST.get("social_instagram", "").strip(),
-            "vk": request.POST.get("social_vk", "").strip(),
-            "discord": request.POST.get("social_discord", "").strip(),
-        }
+        social_networks = request.POST.getlist("social_network")
+        social_urls = request.POST.getlist("social_url")
 
         allowed_social_domains = {
             "telegram": ("t.me", "telegram.me"),
@@ -95,16 +91,37 @@ def profile_view(request):
             "discord": ("discord.com", "www.discord.com"),
         }
 
-        for network, link in social_links.items():
+        new_social_links = []
+
+        if len(social_networks) != len(social_urls):
+            messages.error(
+                request,
+                "Некорректные данные социальных сетей."
+            )
+            return redirect("profile")
+
+        for network, link in zip(social_networks, social_urls):
+            network = network.strip()
+            link = link.strip()
+
             if not link:
                 continue
+
+            if network not in allowed_social_domains:
+                messages.error(
+                    request,
+                    "Выбрана неизвестная социальная сеть."
+                )
+                return redirect("profile")
 
             parsed_link = urlparse(link)
 
             if network == "discord":
                 valid_path = (
                     parsed_link.path.startswith("/users/")
-                    and bool(parsed_link.path.removeprefix("/users/").strip("/"))
+                    and bool(
+                        parsed_link.path.removeprefix("/users/").strip("/")
+                    )
                 )
             else:
                 valid_path = bool(parsed_link.path.strip("/"))
@@ -112,6 +129,7 @@ def profile_view(request):
             if (
                 parsed_link.scheme != "https"
                 or parsed_link.hostname not in allowed_social_domains[network]
+                or parsed_link.port is not None
                 or not valid_path
             ):
                 messages.error(
@@ -120,11 +138,12 @@ def profile_view(request):
                 )
                 return redirect("profile")
 
-        profile.social_links = {
-            network: link
-            for network, link in social_links.items()
-            if link
-        }
+            new_social_links.append({
+                "network": network,
+                "url": link,
+            })
+
+        profile.social_links = new_social_links
 
         avatar_file = request.FILES.get("avatar")
 
@@ -152,6 +171,33 @@ def profile_view(request):
         profile.save()
 
         messages.success(request, "Профиль успешно сохранён!")
+
+            # Приводим старые и новые контакты к единому формату.
+        social_links = profile.social_links or []
+
+        if isinstance(social_links, dict):
+            social_links = [
+                {"network": network, "url": url}
+                for network, url in social_links.items()
+                if network in {"telegram", "instagram", "vk", "discord"}
+                and isinstance(url, str)
+                and url.strip()
+            ]
+
+        elif isinstance(social_links, list):
+            social_links = [
+                social
+                for social in social_links
+                if isinstance(social, dict)
+                and social.get("network") in {"telegram", "instagram", "vk", "discord"}
+                and isinstance(social.get("url"), str)
+                and social["url"].strip()
+            ]
+
+        else:
+            social_links = []
+
+        profile.social_links = social_links
 
         return redirect("profile")
 
