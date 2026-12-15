@@ -95,43 +95,59 @@
         </section>
         
                 <!-- Социальные сети -->
+
         <section class="profile-section social-network-section">
 
             <div class="profile-section-heading">
-                <h2>Мои социальные сети</h2>
-                <p>Укажи способ связи. Контакт будет виден только твоим друзьям.</p>
+                <h2>Мои контакты</h2>
+                <p>Укажи ссылки на свои профили. Контакты будут видны только твоим друзьям.</p>
             </div>
 
             <div class="social-network-fields">
 
-                <label for="social-network">Социальная сеть</label>
-                <select id="social-network" name="social_network">
-                    <option value="">Не выбрана</option>
+                <div class="social-input-group">
+                    <label for="social-telegram">Telegram</label>
+                    <input
+                        type="url"
+                        id="social-telegram"
+                        name="social_telegram"
+                        value="{{ profile.social_links.telegram|default:'' }}"
+                        placeholder="https://t.me/username"
+                    >
+                </div>
 
-                    <option value="telegram"
-                        {% if profile.social_network == "telegram" %}selected{% endif %}>
-                        Telegram
-                    </option>
+                <div class="social-input-group">
+                    <label for="social-instagram">Instagram</label>
+                    <input
+                        type="url"
+                        id="social-instagram"
+                        name="social_instagram"
+                        value="{{ profile.social_links.instagram|default:'' }}"
+                        placeholder="https://instagram.com/username"
+                    >
+                </div>
 
-                    <option value="instagram"
-                        {% if profile.social_network == "instagram" %}selected{% endif %}>
-                        Instagram
-                    </option>
+                <div class="social-input-group">
+                    <label for="social-vk">ВКонтакте</label>
+                    <input
+                        type="url"
+                        id="social-vk"
+                        name="social_vk"
+                        value="{{ profile.social_links.vk|default:'' }}"
+                        placeholder="https://vk.com/username"
+                    >
+                </div>
 
-                    <option value="vk"
-                        {% if profile.social_network == "vk" %}selected{% endif %}>
-                        ВКонтакте
-                    </option>
-                </select>
-
-                <label for="social-link">Ссылка на профиль</label>
-                <input
-                    type="url"
-                    id="social-link"
-                    name="social_link"
-                    value="{{ profile.social_link }}"
-                    placeholder="https://..."
-                >
+                <div class="social-input-group">
+                    <label for="social-discord">Discord</label>
+                    <input
+                        type="url"
+                        id="social-discord"
+                        name="social_discord"
+                        value="{{ profile.social_links.discord|default:'' }}"
+                        placeholder="https://discord.com/users/..."
+                    >
+                </div>
 
             </div>
 
@@ -296,9 +312,7 @@
         </div>
 
 
-        <div class="profile-actions">
-
-                </form>
+            </form>
 
     <div class="profile-actions">
 
@@ -319,54 +333,46 @@
 
     </div>
 
-        </div>
-
-    </form>
-
-
-</div>
-
-
 <script>
-document.addEventListener("DOMContentLoaded", function () {
-    const input = document.getElementById("avatar-input");
-    const preview = document.getElementById("avatar-preview");
-    const defaultAvatar = document.getElementById("default-avatar");
-    const overlayText = document.getElementById("avatar-overlay-text");
+    document.addEventListener("DOMContentLoaded", function () {
+        const input = document.getElementById("avatar-input");
+        const preview = document.getElementById("avatar-preview");
+        const defaultAvatar = document.getElementById("default-avatar");
+        const overlayText = document.getElementById("avatar-overlay-text");
 
-    if (!input || !preview) return;
+        if (!input || !preview) return;
 
-    let previousImageUrl = null;
+        let previousImageUrl = null;
 
-    input.addEventListener("change", function () {
-        const file = input.files[0];
+        input.addEventListener("change", function () {
+            const file = input.files[0];
 
-        if (!file) return;
+            if (!file) return;
 
-        if (!file.type.startsWith("image/")) {
-            alert("Выберите файл изображения.");
-            input.value = "";
-            return;
-        }
+            if (!file.type.startsWith("image/")) {
+                alert("Выберите файл изображения.");
+                input.value = "";
+                return;
+            }
 
-        if (previousImageUrl) {
-            URL.revokeObjectURL(previousImageUrl);
-        }
+            if (previousImageUrl) {
+                URL.revokeObjectURL(previousImageUrl);
+            }
 
-        previousImageUrl = URL.createObjectURL(file);
+            previousImageUrl = URL.createObjectURL(file);
 
-        preview.src = previousImageUrl;
-        preview.hidden = false;
+            preview.src = previousImageUrl;
+            preview.hidden = false;
 
-        if (defaultAvatar) {
-            defaultAvatar.hidden = true;
-        }
+            if (defaultAvatar) {
+                defaultAvatar.hidden = true;
+            }
 
-        if (overlayText) {
-            overlayText.textContent = "Сменить аватар";
-        }
+            if (overlayText) {
+                overlayText.textContent = "Сменить аватар";
+            }
+        });
     });
-});
 </script>
 
 {% endblock %}

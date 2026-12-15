@@ -34,6 +34,11 @@ class Profile(models.Model):
         blank=True
     )
 
+    social_links = models.JSONField(
+        default=dict,
+        blank=True
+    )
+
     def __str__(self):
         return self.user.username
 

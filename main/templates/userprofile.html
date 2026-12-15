@@ -80,24 +80,33 @@
             {% if user.is_authenticated and friend_status == "friends" %}
                 <div class="profile-social-link">
 
-                    {% if social_network and social_link %}
+                    {% if social_links %}
 
-                        {% if social_network == "telegram" %}
-                            <a href="{{ social_link }}" target="_blank" rel="noopener noreferrer">
+                        {% if social_links.telegram %}
+                            <a href="{{ social_links.telegram }}" target="_blank" rel="noopener noreferrer">
                                 <span class="social-link-icon">✈</span>
-                                <span>Написать в Telegram</span>
+                                <span>Telegram</span>
                             </a>
+                        {% endif %}
 
-                        {% elif social_network == "instagram" %}
-                            <a href="{{ social_link }}" target="_blank" rel="noopener noreferrer">
+                        {% if social_links.instagram %}
+                            <a href="{{ social_links.instagram }}" target="_blank" rel="noopener noreferrer">
                                 <span class="social-link-icon">◎</span>
-                                <span>Открыть профиль Instagram</span>
+                                <span>Instagram</span>
                             </a>
+                        {% endif %}
 
-                        {% elif social_network == "vk" %}
-                            <a href="{{ social_link }}" target="_blank" rel="noopener noreferrer">
+                        {% if social_links.vk %}
+                            <a href="{{ social_links.vk }}" target="_blank" rel="noopener noreferrer">
                                 <span class="social-link-icon">ВК</span>
-                                <span>Открыть профиль ВКонтакте</span>
+                                <span>ВКонтакте</span>
+                            </a>
+                        {% endif %}
+
+                        {% if social_links.discord %}
+                            <a href="{{ social_links.discord }}" target="_blank" rel="noopener noreferrer">
+                                <span class="social-link-icon">D</span>
+                                <span>Discord</span>
                             </a>
                         {% endif %}
 

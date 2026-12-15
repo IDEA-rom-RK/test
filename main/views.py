@@ -79,43 +79,52 @@ def profile_view(request):
             "important"
         )
 
-        social_network = request.POST.get(
-            "social_network", ""
-        ).strip()
+        from urllib.parse import urlparse
 
-        social_link = request.POST.get(
-            "social_link", ""
-        ).strip()
+        social_links = {
+            "telegram": request.POST.get("social_telegram", "").strip(),
+            "instagram": request.POST.get("social_instagram", "").strip(),
+            "vk": request.POST.get("social_vk", "").strip(),
+            "discord": request.POST.get("social_discord", "").strip(),
+        }
 
         allowed_social_domains = {
             "telegram": ("t.me", "telegram.me"),
             "instagram": ("instagram.com", "www.instagram.com"),
             "vk": ("vk.com", "www.vk.com"),
+            "discord": ("discord.com", "www.discord.com"),
         }
 
-        if social_network or social_link:
-            allowed_domains = allowed_social_domains.get(
-                social_network
-            )
+        for network, link in social_links.items():
+            if not link:
+                continue
 
-            from urllib.parse import urlparse
+            parsed_link = urlparse(link)
 
-            parsed_link = urlparse(social_link)
+            if network == "discord":
+                valid_path = (
+                    parsed_link.path.startswith("/users/")
+                    and bool(parsed_link.path.removeprefix("/users/").strip("/"))
+                )
+            else:
+                valid_path = bool(parsed_link.path.strip("/"))
 
             if (
-                not allowed_domains
-                or parsed_link.scheme != "https"
-                or parsed_link.hostname not in allowed_domains
-                or not parsed_link.path.strip("/")
+                parsed_link.scheme != "https"
+                or parsed_link.hostname not in allowed_social_domains[network]
+                or not valid_path
             ):
                 messages.error(
                     request,
-                    "Укажите корректную ссылку на Telegram, Instagram или VK."
+                    f"Укажите корректную ссылку на {network.capitalize()}."
                 )
                 return redirect("profile")
 
-        profile.social_network = social_network
-        profile.social_link = social_link
+        profile.social_links = {
+            network: link
+            for network, link in social_links.items()
+            if link
+        }
 
         avatar_file = request.FILES.get("avatar")
 
@@ -320,24 +329,21 @@ def anthrprofile_view(request, username):
     ).count()
 
     # Передаём контакты только друзьям.
-    social_network = None
-    social_link = None
+    social_links = {}
 
     if (
         request.user.is_authenticated
         and friend_status == "friends"
         and profile
     ):
-        social_network = profile.social_network
-        social_link = profile.social_link
+        social_links = profile.social_links or {}
 
     return render(request, "userprofile.html", {
         "profile": profile,
         "profile_user": profile_user,
         "avatar_url": avatar_url,
         "friend_status": friend_status,
-        "social_network": social_network,
-        "social_link": social_link,
+        "social_links": social_links,
         "friend_request_id": friend_request_id,
         "friends_count": friends_count,
     })

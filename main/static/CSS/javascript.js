@@ -35,34 +35,45 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         });
     }
+    
+// СЛАЙДЕР ГЛАВНОЙ СТРАНИЦЫ
 
+const slides = document.querySelectorAll(".slide");
+const prevButton = document.querySelector(".prev");
+const nextButton = document.querySelector(".next");
 
-    // СЛАЙДЕР
+if (slides.length > 0 && prevButton && nextButton) {
+    let currentSlide = 0;
+    let sliderInterval;
 
-    const slides = document.querySelectorAll(".slide");
-    const prevButton = document.querySelector(".prev");
-    const nextButton = document.querySelector(".next");
+    function showSlide(index) {
+        slides[currentSlide].classList.remove("active");
 
-    if (slides.length > 0 && prevButton && nextButton) {
-        let currentSlide = 0;
+        currentSlide = (index + slides.length) % slides.length;
 
-        function showSlide(index) {
-            slides[currentSlide].classList.remove("active");
-
-            currentSlide = (index + slides.length) % slides.length;
-
-            slides[currentSlide].classList.add("active");
-        }
-
-        prevButton.addEventListener("click", () => {
-            showSlide(currentSlide - 1);
-        });
-
-        nextButton.addEventListener("click", () => {
-            showSlide(currentSlide + 1);
-        });
+        slides[currentSlide].classList.add("active");
     }
 
+    function startSlider() {
+        clearInterval(sliderInterval);
+
+        sliderInterval = setInterval(() => {
+            showSlide(currentSlide + 1);
+        }, 5000);
+    }
+
+    prevButton.addEventListener("click", () => {
+        showSlide(currentSlide - 1);
+        startSlider();
+    });
+
+    nextButton.addEventListener("click", () => {
+        showSlide(currentSlide + 1);
+        startSlider();
+    });
+
+    startSlider();
+}
 
     // ПОИСК ПОЛЬЗОВАТЕЛЕЙ
 
