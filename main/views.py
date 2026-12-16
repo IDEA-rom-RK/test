@@ -172,34 +172,34 @@ def profile_view(request):
 
         messages.success(request, "Профиль успешно сохранён!")
 
-            # Приводим старые и новые контакты к единому формату.
-        social_links = profile.social_links or []
-
-        if isinstance(social_links, dict):
-            social_links = [
-                {"network": network, "url": url}
-                for network, url in social_links.items()
-                if network in {"telegram", "instagram", "vk", "discord"}
-                and isinstance(url, str)
-                and url.strip()
-            ]
-
-        elif isinstance(social_links, list):
-            social_links = [
-                social
-                for social in social_links
-                if isinstance(social, dict)
-                and social.get("network") in {"telegram", "instagram", "vk", "discord"}
-                and isinstance(social.get("url"), str)
-                and social["url"].strip()
-            ]
-
-        else:
-            social_links = []
-
-        profile.social_links = social_links
-
         return redirect("profile")
+
+            # Приводим старые и новые контакты к единому формату.
+    social_links = profile.social_links or []
+
+    if isinstance(social_links, dict):
+        social_links = [
+            {"network": network, "url": url}
+            for network, url in social_links.items()
+            if network in {"telegram", "instagram", "vk", "discord"}
+            and isinstance(url, str)
+            and url.strip()
+        ]
+
+    elif isinstance(social_links, list):
+        social_links = [
+            social
+            for social in social_links
+            if isinstance(social, dict)
+            and social.get("network") in {"telegram", "instagram", "vk", "discord"}
+            and isinstance(social.get("url"), str)
+            and social["url"].strip()
+        ]
+
+    else:
+        social_links = []
+
+    profile.social_links = social_links
 
     selected_interests = profile.interests.get(
         "selected", []
@@ -374,15 +374,36 @@ def anthrprofile_view(request, username):
         status=FriendRequest.Status.ACCEPTED
     ).count()
 
-    # Передаём контакты только друзьям.
-    social_links = {}
+    social_links = []
 
     if (
         request.user.is_authenticated
         and friend_status == "friends"
         and profile
     ):
-        social_links = profile.social_links or {}
+        social_links = profile.social_links or []
+
+        if isinstance(social_links, dict):
+            social_links = [
+                {"network": network, "url": url}
+                for network, url in social_links.items()
+                if network in {"telegram", "instagram", "vk", "discord"}
+                and isinstance(url, str)
+                and url.strip()
+            ]
+
+        elif isinstance(social_links, list):
+            social_links = [
+                social
+                for social in social_links
+                if isinstance(social, dict)
+                and social.get("network") in {"telegram", "instagram", "vk", "discord"}
+                and isinstance(social.get("url"), str)
+                and social["url"].strip()
+            ]
+
+        else:
+            social_links = []
 
     return render(request, "userprofile.html", {
         "profile": profile,

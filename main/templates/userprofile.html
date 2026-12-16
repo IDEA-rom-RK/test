@@ -82,33 +82,30 @@
 
                     {% if social_links %}
 
-                        {% if social_links.telegram %}
-                            <a href="{{ social_links.telegram }}" target="_blank" rel="noopener noreferrer">
-                                <span class="social-link-icon">✈</span>
-                                <span>Telegram</span>
-                            </a>
-                        {% endif %}
+                        {% for social in social_links %}
 
-                        {% if social_links.instagram %}
-                            <a href="{{ social_links.instagram }}" target="_blank" rel="noopener noreferrer">
-                                <span class="social-link-icon">◎</span>
-                                <span>Instagram</span>
-                            </a>
-                        {% endif %}
+                            <a href="{{ social.url }}" target="_blank" rel="noopener noreferrer">
 
-                        {% if social_links.vk %}
-                            <a href="{{ social_links.vk }}" target="_blank" rel="noopener noreferrer">
-                                <span class="social-link-icon">ВК</span>
-                                <span>ВКонтакте</span>
-                            </a>
-                        {% endif %}
+                                {% if social.network == "telegram" %}
+                                    <span class="social-link-icon">✈</span>
+                                    <span>Telegram</span>
 
-                        {% if social_links.discord %}
-                            <a href="{{ social_links.discord }}" target="_blank" rel="noopener noreferrer">
-                                <span class="social-link-icon">D</span>
-                                <span>Discord</span>
+                                {% elif social.network == "instagram" %}
+                                    <span class="social-link-icon">◎</span>
+                                    <span>Instagram</span>
+
+                                {% elif social.network == "vk" %}
+                                    <span class="social-link-icon">ВК</span>
+                                    <span>ВКонтакте</span>
+
+                                {% elif social.network == "discord" %}
+                                    <span class="social-link-icon">D</span>
+                                    <span>Discord</span>
+                                {% endif %}
+
                             </a>
-                        {% endif %}
+
+                        {% endfor %}
 
                     {% else %}
 
