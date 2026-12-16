@@ -32,14 +32,13 @@ class RegisterForm(UserCreationForm):
     
     email = forms.EmailField(
         label="Электронная почта",
-        required=True,
+        required=False,
         max_length=254,
         error_messages={
-            "required": "Введите электронную почту.",
             "invalid": "Введите корректный адрес электронной почты.",
         },
         widget=forms.EmailInput(attrs={
-            "placeholder": "example@mail.com",
+            "placeholder": "example@mail.com (необязательно)",
             "autocomplete": "email"
         })
     )
@@ -74,10 +73,14 @@ class RegisterForm(UserCreationForm):
     def clean_email(self):
         email = self.cleaned_data.get("email")
 
+        if not email:
+            return ""
+
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError(
                 "Этот адрес электронной почты уже используется."
             )
+
         return email
 
     class Meta:

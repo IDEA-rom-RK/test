@@ -174,7 +174,6 @@ def profile_view(request):
 
         return redirect("profile")
 
-            # Приводим старые и новые контакты к единому формату.
     social_links = profile.social_links or []
 
     if isinstance(social_links, dict):
