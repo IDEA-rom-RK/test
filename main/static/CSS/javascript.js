@@ -38,44 +38,120 @@ const initializePage = () => {
     
 // СЛАЙДЕР ГЛАВНОЙ СТРАНИЦЫ
 
-const slides = document.querySelectorAll(".slide");
-const prevButton = document.querySelector(".prev");
-const nextButton = document.querySelector(".next");
+document.querySelectorAll(".home-slider").forEach((slider) => {
+    const slides = Array.from(slider.querySelectorAll(".home-slide"));
+    const dots = Array.from(slider.querySelectorAll(".home-slider-dot"));
+    const previousButton = slider.querySelector(".home-slider-prev");
+    const nextButton = slider.querySelector(".home-slider-next");
+    const currentCounter = slider.querySelector(".home-slider-current");
 
-if (slides.length > 0 && prevButton && nextButton) {
-    let currentSlide = 0;
-    let sliderInterval;
+    if (slides.length < 2 || !previousButton || !nextButton) {
+        return;
+    }
+
+    const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const autoplayDelay = Number(slider.dataset.autoplay) || 6500;
+    let currentIndex = Math.max(
+        0,
+        slides.findIndex((slide) => slide.classList.contains("is-active"))
+    );
+    let autoplayTimer = null;
 
     function showSlide(index) {
-        slides[currentSlide].classList.remove("active");
+        currentIndex = (index + slides.length) % slides.length;
 
-        currentSlide = (index + slides.length) % slides.length;
+        slides.forEach((slide, slideIndex) => {
+            const isActive = slideIndex === currentIndex;
+            slide.classList.toggle("is-active", isActive);
+            slide.setAttribute("aria-hidden", String(!isActive));
+        });
 
-        slides[currentSlide].classList.add("active");
+        dots.forEach((dot, dotIndex) => {
+            const isActive = dotIndex === currentIndex;
+            dot.classList.toggle("is-active", isActive);
+            dot.setAttribute("aria-current", String(isActive));
+        });
+
+        if (currentCounter) {
+            currentCounter.textContent = String(currentIndex + 1).padStart(2, "0");
+        }
     }
 
-    function startSlider() {
-        clearInterval(sliderInterval);
-
-        sliderInterval = setInterval(() => {
-            showSlide(currentSlide + 1);
-        }, 5000);
+    function stopAutoplay() {
+        window.clearInterval(autoplayTimer);
+        autoplayTimer = null;
     }
 
-    prevButton.addEventListener("click", () => {
-        showSlide(currentSlide - 1);
-        startSlider();
+    function startAutoplay() {
+        stopAutoplay();
+
+        if (prefersReducedMotion || document.hidden) {
+            return;
+        }
+
+        autoplayTimer = window.setInterval(() => {
+            showSlide(currentIndex + 1);
+        }, autoplayDelay);
+    }
+
+    previousButton.addEventListener("click", () => {
+        showSlide(currentIndex - 1);
+        startAutoplay();
     });
 
     nextButton.addEventListener("click", () => {
-        showSlide(currentSlide + 1);
-        startSlider();
+        showSlide(currentIndex + 1);
+        startAutoplay();
     });
 
-    startSlider();
-}
+    dots.forEach((dot) => {
+        dot.addEventListener("click", () => {
+            const targetIndex = Number(dot.dataset.slideTo);
 
-    // ПОИСК ПОЛЬЗОВАТЕЛЕЙ
+            if (Number.isInteger(targetIndex)) {
+                showSlide(targetIndex);
+                startAutoplay();
+            }
+        });
+    });
+
+    slider.addEventListener("pointerenter", stopAutoplay);
+    slider.addEventListener("pointerleave", startAutoplay);
+    slider.addEventListener("focusin", stopAutoplay);
+    slider.addEventListener("focusout", (event) => {
+        if (!slider.contains(event.relatedTarget)) {
+            startAutoplay();
+        }
+    });
+
+    slider.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            showSlide(currentIndex - 1);
+            startAutoplay();
+        } else if (event.key === "ArrowRight") {
+            event.preventDefault();
+            showSlide(currentIndex + 1);
+            startAutoplay();
+        }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+            stopAutoplay();
+        } else {
+            startAutoplay();
+        }
+    });
+
+    showSlide(currentIndex);
+    startAutoplay();
+});
+
+// ПОИСК ПОЛЬЗОВАТЕЛЕЙ
 
     const searchInput = document.querySelector("#user-search-input");
     const resultsContainer = document.querySelector("#search-results");
